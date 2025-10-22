@@ -1,0 +1,37 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Fly CLI
+        if: ${{ vars.FLY_ENABLED == 'true' }}
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        if: ${{ vars.FLY_ENABLED == 'true' }}
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Deployment status
+        run: |
+          if [ "${{ vars.FLY_ENABLED }}" == "true" ]; then
+            echo "✅ Deployed to Fly.io"
+          else
+            echo "ℹ️ Fly.io deployment skipped (FLY_ENABLED not set to 'true')"
+            echo "To enable Fly.io deployment:"
+            echo "1. Install Fly CLI locally and run: fly auth token"
+            echo "2. Go to repository Settings > Secrets and variables > Actions"
+            echo "3. Add repository secret: FLY_API_TOKEN"
+            echo "4. Add repository variable: FLY_ENABLED=true"
+          fi

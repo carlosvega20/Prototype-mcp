@@ -116,9 +116,30 @@ After editing the config, restart Claude Desktop.
 
 ## Deployment
 
-This server can be deployed to various free platforms:
+### Automated Deployment (Recommended) 🚀
 
-### Railway
+The project includes **fully automated CI/CD pipelines** that deploy automatically when you merge PRs to main:
+
+- **CI Pipeline** - Automatically builds and tests every PR
+- **CD Pipeline** - Automatically deploys to your chosen platform(s) on merge
+
+**Supported platforms:**
+- Railway (500 hours/month free)
+- Render (750 hours/month free)
+- Fly.io (3 VMs always-on free)
+
+**Quick Setup:**
+1. Choose a platform (Render is easiest)
+2. Follow the setup guide in [AUTOMATION.md](AUTOMATION.md)
+3. Merge a PR - your app deploys automatically!
+
+For detailed setup instructions, see **[AUTOMATION.md](AUTOMATION.md)**.
+
+### Manual Deployment
+
+You can also deploy manually to various free platforms:
+
+#### Railway
 
 1. Install Railway CLI:
 ```bash
@@ -134,14 +155,14 @@ railway up
 
 Configuration is already set up in `railway.json`.
 
-### Render
+#### Render
 
 1. Connect your GitHub repository to Render
 2. Create a new Web Service
 3. Render will automatically detect `render.yaml`
 4. Click "Create Web Service"
 
-### Fly.io
+#### Fly.io
 
 1. Install Fly CLI:
 ```bash
@@ -156,7 +177,7 @@ fly deploy
 
 Configuration is in `fly.toml`.
 
-### Docker
+#### Docker
 
 Build and run with Docker:
 
@@ -165,12 +186,20 @@ docker build -t pickleball-mcp-server .
 docker run -p 3000:3000 pickleball-mcp-server
 ```
 
+For more deployment details, see **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+
 ## Development
 
 ### Project Structure
 
 ```
 Prototype-mcp/
+├── .github/
+│   └── workflows/         # GitHub Actions CI/CD workflows
+│       ├── ci.yml         # Continuous Integration
+│       ├── deploy-railway.yml
+│       ├── deploy-render.yml
+│       └── deploy-fly.yml
 ├── src/
 │   ├── index.ts           # Main MCP server implementation
 │   └── data/
@@ -182,6 +211,8 @@ Prototype-mcp/
 ├── fly.toml              # Fly.io deployment config
 ├── package.json          # Node.js dependencies
 ├── tsconfig.json         # TypeScript configuration
+├── AUTOMATION.md         # Automated deployment guide
+├── DEPLOYMENT.md         # Manual deployment guide
 └── README.md             # This file
 ```
 

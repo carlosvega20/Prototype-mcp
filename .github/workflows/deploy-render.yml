@@ -1,0 +1,46 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Trigger Render Deploy
+        if: ${{ vars.RENDER_ENABLED == 'true' }}
+        run: |
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Deployment status
+        run: |
+          if [ "${{ vars.RENDER_ENABLED }}" == "true" ]; then
+            echo "✅ Triggered Render deployment"
+            echo "Check deployment status at: https://dashboard.render.com/"
+          else
+            echo "ℹ️ Render deployment skipped (RENDER_ENABLED not set to 'true')"
+            echo "To enable Render deployment:"
+            echo "1. Create a web service on Render.com"
+            echo "2. Get the deploy hook URL from service settings"
+            echo "3. Go to repository Settings > Secrets and variables > Actions"
+            echo "4. Add repository secret: RENDER_DEPLOY_HOOK_URL"
+            echo "5. Add repository variable: RENDER_ENABLED=true"
+          fi
